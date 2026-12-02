@@ -14,7 +14,7 @@ DEPDIR=dep
 
 # dependencies
 PKGCONF_VERSION=1.1.0
-OPENSSL_VERSION=4.1.0
+OPENSSL_VERSION=4.1.1
 LIBSTROPHE_VERSION=0.14.0
 LIBGPGERR_VERSION=1.61
 LIBGCRYPT_VERSION=1.12.4
@@ -30,7 +30,7 @@ DL_LIBGCRYPT=https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-$LIBGCRYPT_VERSION
 DL_LIBOTR=https://otr.cypherpunks.ca/libotr-$LIBOTR_VERSION.tar.gz
 
 SHA256_PKGCONF="5f1ef65d73a880fa5e7012102a17f7b32010e5e46139aed85851a541ba828a63  pkgconf-1.1.0.tar.xz"
-SHA256_OPENSSL="50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd  openssl-4.1.0.tar.gz"
+SHA256_OPENSSL="cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62  openssl-4.1.1.tar.gz"
 SHA256_ZLIB="02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584  zlib-1.4.tar.gz"
 SHA256_LIBSTROPHE="5c66b1d59d802766bb6cf093d6362c64bb7f9a85533a9972396a3f54861f4311  libstrophe-0.14.0.tar.bz2"
 SHA256_LIBGPGERR="7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93  libgpg-error-1.61.tar.bz2"
@@ -171,9 +171,9 @@ if [ $? -ne 0 ]; then
 fi
 cd ..
 
-install_name_tool -id @rpath/libcrypto.3.dylib $INSTALL_DIR/lib/libcrypto.3.dylib
-install_name_tool -id @rpath/libssl.3.dylib $INSTALL_DIR/lib/libssl.3.dylib
-install_name_tool -change $INSTALL_DIR/lib/libcrypto.3.dylib @rpath/libcrypto.3.dylib $INSTALL_DIR/lib/libssl.3.dylib
+install_name_tool -id @rpath/libcrypto.4.dylib $INSTALL_DIR/lib/libcrypto.4.dylib
+install_name_tool -id @rpath/libssl.4.dylib $INSTALL_DIR/lib/libssl.4.dylib
+install_name_tool -change $INSTALL_DIR/lib/libcrypto.4.dylib @rpath/libcrypto.4.dylib $INSTALL_DIR/lib/libssl.4.dylib
 
 
 
