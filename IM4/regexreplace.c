@@ -69,7 +69,7 @@ int load_rules(const char *file, TextReplacementRule **rules, size_t *len) {
     
     // read format version
     size_t vlen = getline(&line, &linelen, in);
-    if(vlen == 0) {
+    if(vlen <= 0) {
         free(line);
         fclose(in);
         return 0;

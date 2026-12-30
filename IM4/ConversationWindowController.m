@@ -664,6 +664,7 @@ static NSString* convert_urls_to_links(NSString *input, BOOL escape) {
                     NSString *to = [NSString stringWithFormat:@"%@%s", _xid, sn->resource];
                     XmppStopOtr(_xmpp, [to UTF8String]);
                     [self setSecure:false resource:nil];
+                    // TODO: do we need to set sn->otr to FALSE?
                 }
             }
         } else {

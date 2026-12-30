@@ -613,15 +613,15 @@ static const char* xmpp_state2str(enum XmppChatstate state) {
 void Xmpp_Send_State(Xmpp *xmpp, const char *to, enum XmppChatstate s) {
     char idbuf[16];
     snprintf(idbuf, 16, "%d", ++xmpp->iq_id);
-    xmpp_stanza_t *chatmsg = xmpp_message_new(xmpp->ctx, "chat", to, idbuf);
-    xmpp_stanza_t *state = xmpp_stanza_new(xmpp->ctx);
+    
     const char *state_str = xmpp_state2str(s);
     if(state_str) {
+        xmpp_stanza_t *chatmsg = xmpp_message_new(xmpp->ctx, "chat", to, idbuf);
+        xmpp_stanza_t *state = xmpp_stanza_new(xmpp->ctx);
         xmpp_stanza_set_name(state, state_str);
         xmpp_stanza_set_ns(state, "http://jabber.org/protocol/chatstates");
         
         xmpp_stanza_add_child(chatmsg, state);
-        
         xmpp_send(xmpp->connection, chatmsg);
         xmpp_stanza_release(chatmsg);
     }
