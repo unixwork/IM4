@@ -201,7 +201,7 @@ char* str_unescape_and_replace(
             match++;
             if(match == search_len) {
                 if(pos + replacement_len + 1 >= alloc) {
-                    alloc *= 2;
+                    alloc += pos + replacement_len + 128;
                     newstr = realloc(newstr, alloc);
                 }
                 memcpy(newstr + pos, replacement, replacement_len);
@@ -247,7 +247,7 @@ char* apply_rule(char *msg_in, TextReplacementRule *rule) {
         
         // add anything before the match
         size_t cplen = matches[0].rm_so;
-        if(cplen >= alloc) {
+        if(pos + cplen >= alloc) {
             alloc += cplen + 1024;
             newstr = realloc(newstr, alloc);
         }
