@@ -208,7 +208,7 @@ static int message_cb(xmpp_conn_t *conn, xmpp_stanza_t *stanza, void *userdata) 
         while(children) {
             const char *ns = xmpp_stanza_get_ns(children);
             const char *name = xmpp_stanza_get_name(children);
-            if(!strcmp(ns, "http://jabber.org/protocol/chatstates")) {
+            if(ns && name && !strcmp(ns, "http://jabber.org/protocol/chatstates")) {
                 // chat status updates
                 if(!strcmp(name, "composing")) {
                     app_chatstate(xmpp, from, XMPP_CHATSTATE_COMPOSING);
@@ -298,39 +298,40 @@ static int query_roster_cb(xmpp_conn_t *conn, xmpp_stanza_t *stanza, void *userd
         fprintf(stderr, "query %s failed", xquery->id);
     } else {
         xmpp_stanza_t *query = xmpp_stanza_get_child_by_name(stanza, "query");
-        
-        size_t contactsAlloc = 32;
-        size_t contactsNum = 0;
-        XmppContact *contacts = calloc(contactsAlloc, sizeof(XmppContact));
-        
-        printf("BEGIN CONTACTS\n");
-        for (xmpp_stanza_t *item = xmpp_stanza_get_children(query);item;item = xmpp_stanza_get_next(item)) {
-            const char *contactName = xmpp_stanza_get_attribute(item, "name");
-            const char *contactJid = xmpp_stanza_get_attribute(item, "jid");
-            const char *contactSub = xmpp_stanza_get_attribute(item, "subscription");
-            printf(" contact jid=%s name=%s subscription=%s\n", contactJid, contactName, contactSub);
+        if(query) {
+            size_t contactsAlloc = 32;
+            size_t contactsNum = 0;
+            XmppContact *contacts = calloc(contactsAlloc, sizeof(XmppContact));
             
-            if(!contactJid) {
-                continue;
+            printf("BEGIN CONTACTS\n");
+            for (xmpp_stanza_t *item = xmpp_stanza_get_children(query);item;item = xmpp_stanza_get_next(item)) {
+                const char *contactName = xmpp_stanza_get_attribute(item, "name");
+                const char *contactJid = xmpp_stanza_get_attribute(item, "jid");
+                const char *contactSub = xmpp_stanza_get_attribute(item, "subscription");
+                printf(" contact jid=%s name=%s subscription=%s\n", contactJid, contactName, contactSub);
+                
+                if(!contactJid) {
+                    continue;
+                }
+                
+                if(contactsNum >= contactsAlloc) {
+                    contactsAlloc += 32;
+                    contacts = realloc(contacts, contactsAlloc * sizeof(XmppContact));
+                }
+                
+                XmppContact contact;
+                contact.name = contactName ? strdup(contactName) : NULL;
+                contact.jid = strdup(contactJid);
+                contact.subscription = contactSub ? strdup(contactSub) : NULL;
+                contact.group = NULL;
+                contacts[contactsNum] = contact;
+                
+                contactsNum++;
             }
             
-            if(contactsNum >= contactsAlloc) {
-                contactsAlloc += 32;
-                contacts = realloc(contacts, contactsAlloc * sizeof(XmppContact));
-            }
-            
-            XmppContact contact;
-            contact.name = contactName ? strdup(contactName) : NULL;
-            contact.jid = strdup(contactJid);
-            contact.subscription = contactSub ? strdup(contactSub) : NULL;
-            contact.group = NULL;
-            contacts[contactsNum] = contact;
-            
-            contactsNum++;
+            printf("END\n");
+            app_refresh_contactlist(xquery->xmpp, contacts, contactsNum);
         }
-        
-        printf("END\n");
-        app_refresh_contactlist(xquery->xmpp, contacts, contactsNum);
     }
     
     
@@ -344,6 +345,9 @@ static int presence_cb(xmpp_conn_t *conn, xmpp_stanza_t *stanza, void *userdata)
     
     const char *type = xmpp_stanza_get_attribute(stanza, "type");
     const char *from = xmpp_stanza_get_attribute(stanza, "from");
+    if(!from) {
+        return 1;
+    }
     
     char *show = NULL;
     char *status = NULL;
@@ -954,7 +958,7 @@ XmppSession* XmppGetSession(Xmpp *xmpp, const char *recipient) {
     if(!session) {
         if(conv->nsessions >= conv->snalloc) {
             conv->snalloc += 4;
-            conv->sessions = realloc(conv->sessions, sizeof(XmppSession*) * conv->nsessions);
+            conv->sessions = realloc(conv->sessions, sizeof(XmppSession*) * conv->snalloc);
         }
         
         session = malloc(sizeof(XmppSession));
@@ -990,7 +994,7 @@ void XmppSessionRemoveAndDestroy(XmppSession *sn) {
         // remove the session from the array
         if(snindex >= 0) {
             if(snindex+1 < conv->nsessions) {
-                memmove(conv->sessions+snindex, conv->sessions+snindex+1, conv->nsessions - snindex + 1);
+                memmove(conv->sessions+snindex, conv->sessions+snindex+1, (conv->nsessions - snindex - 1) * sizeof(XmppSession*));
             }
             conv->nsessions--;
         } else if(conv->nores == sn) {

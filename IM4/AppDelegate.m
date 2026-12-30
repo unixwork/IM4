@@ -280,7 +280,7 @@ static const char * presencenum2str(int num) {
 
 - (void) handleXmppMessage:(const char*)msg_body from:(const char*)from session:(XmppSession*)session secure:(BOOL)secure xmpp:(Xmpp*)xmpp {
     NSString *xid = [[NSString alloc] initWithUTF8String:session->conversation->xid];
-    NSString *resource = [[NSString alloc] initWithUTF8String:session->resource];
+    NSString *resource = session->resource ? [[NSString alloc] initWithUTF8String:session->resource] : @"";
     NSString *alias = [_settingsController getAlias:xid];
     NSString *message_text = [[NSString alloc]initWithUTF8String:msg_body];
     
