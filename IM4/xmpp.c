@@ -250,9 +250,10 @@ static int message_cb(xmpp_conn_t *conn, xmpp_stanza_t *stanza, void *userdata) 
         // check for otr messages
         if(len > 4 && !memcmp(body_text, "?OTR", 4)) {
             int otr_err;
-            decrypt_msg = decrypt_message(xmpp, from, body_text, &otr_err);
+            ConnContext *ctx = NULL;
+            decrypt_msg = decrypt_message(xmpp, from, body_text, &ctx, &otr_err);
             user_msg = decrypt_msg;
-            secure = true;
+            secure = ctx && ctx->msgstate == OTRL_MSGSTATE_ENCRYPTED;
             
             if(otr_err == 1) {
                 // this message could be part of an otr handshake

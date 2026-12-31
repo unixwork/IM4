@@ -327,6 +327,7 @@ static NSString* convert_urls_to_links(NSString *input, BOOL escape) {
     NSUInteger textLen = [textStorage length];
     NSRange range0 = { textLen - _chatstateMsg.length, _chatstateMsg.length };
     [textStorage deleteCharactersInRange:range0];
+    _chatstateMsg = nil;
 }
 
 - (void)chatState:(enum XmppChatstate)state {

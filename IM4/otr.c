@@ -117,7 +117,7 @@ char *encrypt_message(Xmpp *xmpp, const char *to, const char *message, int *erro
     return enctext;
 }
 
-char *decrypt_message(Xmpp *xmpp, const char *from, const char *message, int *error) {
+char *decrypt_message(Xmpp *xmpp, const char *from, const char *message, ConnContext **ctx, int *error) {
     char *msg_decrypt = NULL;
     int err = otrl_message_receiving(xmpp->userstate,
                                      &otr_ops,
@@ -128,7 +128,7 @@ char *decrypt_message(Xmpp *xmpp, const char *from, const char *message, int *er
                                      message,
                                      &msg_decrypt,
                                      NULL,
-                                     NULL,
+                                     ctx,
                                      NULL,
                                      NULL);
     *error = err;
